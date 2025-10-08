@@ -50,7 +50,6 @@ impl DataReader for DataReaderPipe {
             Ok(n) => {
                 // Got data; process it
                 let msg = String::from_utf8_lossy(&buf[..n]);
-                println!("{msg}");
                 let parts: Vec<&str> = msg.trim().split(',').collect();
 
                 if parts.len() == 4 {

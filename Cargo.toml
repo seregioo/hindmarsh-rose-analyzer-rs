@@ -5,3 +5,6 @@ edition = "2024"
 
 [dependencies]
 libc = "0.2.176"
+polars = "0.50.0"
+polars-core = "0.50.0"
+polars-io = "0.50.0"
