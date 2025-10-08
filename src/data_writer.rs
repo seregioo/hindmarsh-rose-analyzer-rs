@@ -47,9 +47,9 @@ impl DataWriter for DataWriterCsv {
         let s2 = Column::new("y".into(), &self.data_keeper[1]);
         let s3 = Column::new("z".into(), &self.data_keeper[2]);
         let s4 = Column::new("time".into(), &self.data_keeper[3]);
-        // let s4 = Column::new("e".into(), &self.data_keeper[4]);
+        let s5 = Column::new("e".into(), &self.data_keeper[4]);
 
-        let df: PolarsResult<DataFrame> = DataFrame::new(vec![s1, s2, s3, s4]);
+        let df: PolarsResult<DataFrame> = DataFrame::new(vec![s1, s2, s3, s4, s5]);
 
         let mut df = df.unwrap();
 
