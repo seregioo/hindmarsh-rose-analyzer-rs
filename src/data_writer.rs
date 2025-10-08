@@ -99,8 +99,8 @@ impl DataWriter for DataWriterPipe {
             } else {
                 string_to_send.push_str(&(value.to_string() + ","));
             }
-            self.fifo.write_all(string_to_send.as_bytes()).unwrap();
         }
+        self.fifo.write_all(string_to_send.as_bytes()).unwrap();
     }
 
     fn after_loop(&mut self) {

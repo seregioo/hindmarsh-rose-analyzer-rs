@@ -7,7 +7,7 @@ use std::thread;
 use std::time::Duration;
 
 pub enum DataReaderMessages {
-    Values(f64, f64, f64, f64),
+    Values(f64, f64, f64, f64, f64),
     BadParsing,
     EndOfFile,
     FileNotExist,
@@ -52,15 +52,16 @@ impl DataReader for DataReaderPipe {
                 let msg = String::from_utf8_lossy(&buf[..n]);
                 let parts: Vec<&str> = msg.trim().split(',').collect();
 
-                if parts.len() == 4 {
+                if parts.len() == 5 {
                     match (
                         parts[0].trim().parse::<f64>(),
                         parts[1].trim().parse::<f64>(),
                         parts[2].trim().parse::<f64>(),
                         parts[3].trim().parse::<f64>(),
+                        parts[4].trim().parse::<f64>(),
                     ) {
-                        (Ok(a), Ok(b), Ok(c), Ok(d)) => {
-                            return DataReaderMessages::Values(a, b, c, d); // or store them however you want
+                        (Ok(a), Ok(b), Ok(c), Ok(d), Ok(e)) => {
+                            return DataReaderMessages::Values(a, b, c, d, e); // or store them however you want
                         }
                         _ => eprintln!("Parse error in line: '{msg}'"),
                     }
