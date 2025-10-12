@@ -3,8 +3,8 @@ use std::{env, process};
 
 fn main() {
     let filename = "hindmarsh-rose.csv".to_string();
-    let read_fifo_path = "/tmp/hindmarsh_rose_fifo".to_string();
-    let write_fifo_path = "/tmp/hindmarsh_rose_analyzer_fifo".to_string();
+    let write_fifo_path = "/tmp/hindmarsh-rust-analyzer".to_string();
+    let read_fifo_path = "/tmp/hindmarsh-rust-model".to_string();
     let e_reduce = 0.01;
     let n_bursts = 6;
     let std_dev_tol = 10.0;
