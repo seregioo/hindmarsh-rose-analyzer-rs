@@ -4,7 +4,7 @@ A program that analyze, communicating via pipes, the Hindmarsh-Rose Model.
 
 ## Usage
 
-Run the following command to see the different arguments and its defaults:
+Run the following command to see the different arguments and defaults:
 ```bash
 cargo run --release -- -h
 ```
