@@ -5,8 +5,8 @@ use model_data_io::data_reader::{self, DataReader};
 use model_data_io::data_writer::{self, DataWriter};
 
 pub fn run(parsed_args: analyzer_args::AnalyzerArgs) {
+    let mut writer = data_writer::DataWriterFifo::new(parsed_args.write_fifo_path, false);
     let mut reader = data_reader::DataReaderFifo::new(parsed_args.read_fifo_path);
-    let mut writer = data_writer::DataWriterFifo::new(parsed_args.write_fifo_path);
     let mut writer_csv = data_writer::DataWriterCsv::new(parsed_args.filename.to_string());
 
     let mut values = reader.inter_loop();
