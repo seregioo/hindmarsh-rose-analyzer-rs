@@ -1,15 +1,15 @@
 pub mod analyzer_args;
 pub mod statistics;
-use model_data_io::DataArgument;
-use model_data_io::data_reader::{self, DataReader};
-use model_data_io::data_writer::{self, DataWriter};
+use model_data_io::{
+    DataArgument,
+    data_reader::{self, DataReader},
+    data_writer::{self, DataWriter},
+};
 
 pub fn run(parsed_args: analyzer_args::AnalyzerArgs) {
     let mut writer = data_writer::DataWriterFifo::new(parsed_args.write_fifo_path, false);
     let mut reader = data_reader::DataReaderFifo::new(parsed_args.read_fifo_path);
     let mut writer_csv = data_writer::DataWriterCsv::new(parsed_args.filename.to_string());
-
-    let mut values = reader.inter_loop();
 
     let mut firsts: Vec<f64> = Vec::new();
     let mut lasts: Vec<f64> = Vec::new();
@@ -34,6 +34,7 @@ pub fn run(parsed_args: analyzer_args::AnalyzerArgs) {
 
     let mut new_e = 0.0;
 
+    let mut values = reader.inter_loop();
     loop {
         if let data_reader::DataReaderMessages::Values(vec_values) = values {
             for data_line in &vec_values {
