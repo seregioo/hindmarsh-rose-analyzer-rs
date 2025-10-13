@@ -84,8 +84,8 @@ impl AnalyzerArgs {
         Ok(None)
     }
 
-    pub fn parse_args(mut self, args: Vec<String>) -> Result<AnalyzerArgs, String> {
-        let mut possible = false;
+    pub fn parse_args(&mut self, args: &[String]) -> Result<(), String> {
+        let mut possibles: Vec<u32> = Vec::new();
         let possible_help = args.iter().position(|x| x == "--help" || x == "-h");
 
         if possible_help.is_some() {
@@ -97,7 +97,7 @@ impl AnalyzerArgs {
         let possible_filename = args.iter().position(|x| x == "--filename" || x == "-f");
 
         if let Some(filename_index) = possible_filename {
-            possible = true;
+            possibles.push(2);
             if filename_index + 1 == args.len() {
                 return Err(format!("Need value after {}", args[filename_index]));
             }
@@ -115,7 +115,7 @@ impl AnalyzerArgs {
             .position(|x| x == "--write-fifo-path" || x == "-wfp");
 
         if let Some(write_fifo_path_index) = possible_write_fifo_path {
-            possible = true;
+            possibles.push(2);
 
             if write_fifo_path_index + 1 == args.len() {
                 return Err(format!("Need value after {}", args[write_fifo_path_index]));
@@ -131,7 +131,7 @@ impl AnalyzerArgs {
             .position(|x| x == "--read-fifo-path" || x == "-rfp");
 
         if let Some(read_fifo_path_index) = possible_read_fifo_path {
-            possible = true;
+            possibles.push(2);
 
             if read_fifo_path_index + 1 == args.len() {
                 return Err(format!("Need value after {}", args[read_fifo_path_index]));
@@ -142,38 +142,38 @@ impl AnalyzerArgs {
             self.read_fifo_path = possible_read_fifo_path;
         }
 
-        let possible_e_reduce = self.parse_float_arg(&args, "--e-reduce-factor", "-erf");
+        let possible_e_reduce = self.parse_float_arg(args, "--e-reduce-factor", "-erf");
 
         match possible_e_reduce {
             Err(e) => return Err(e.to_string()),
             Ok(parse_e_reduce) => {
-                possible = possible || parse_e_reduce.is_none();
                 if let Some(e_reduce) = parse_e_reduce {
+                    possibles.push(2);
                     self.e_reduce = e_reduce;
                 }
             }
         };
 
         let possible_std_dev_tol =
-            self.parse_float_arg(&args, "--standard-deviation-tolerance", "-sdt");
+            self.parse_float_arg(args, "--standard-deviation-tolerance", "-sdt");
 
         match possible_std_dev_tol {
             Err(e) => return Err(e.to_string()),
             Ok(parse_std_dev_tol) => {
-                possible = possible || parse_std_dev_tol.is_none();
                 if let Some(std_dev_tol) = parse_std_dev_tol {
+                    possibles.push(2);
                     self.std_dev_tol = std_dev_tol;
                 }
             }
         };
 
-        let possible_x_tol = self.parse_float_arg(&args, "--x-tolerance", "-xt");
+        let possible_x_tol = self.parse_float_arg(args, "--x-tolerance", "-xt");
 
         match possible_x_tol {
             Err(e) => return Err(e.to_string()),
             Ok(parse_x_tol) => {
-                possible = possible || parse_x_tol.is_none();
                 if let Some(x_tol) = parse_x_tol {
+                    possibles.push(2);
                     self.x_tol = x_tol;
                 }
             }
@@ -186,7 +186,7 @@ impl AnalyzerArgs {
             .position(|x| x == "--number-of-bursts" || x == "-nob");
 
         if let Some(n_bursts_index) = possible_downsaple {
-            possible = true;
+            possibles.push(2);
             if n_bursts_index + 1 == args.len() {
                 return Err(format!("Need value after {}", args[n_bursts_index]));
             }
@@ -197,12 +197,13 @@ impl AnalyzerArgs {
                 Ok(parse_n_bursts_increment) => self.n_bursts = parse_n_bursts_increment,
             };
         }
-        if !possible && args.len() > 1 {
-            eprintln!("Hindmarsh-Rose Program error: Error on arguments");
+
+        if possibles.iter().sum::<u32>() as usize != args.len() {
+            eprintln!("Hindmarsh-Rose Analyzer Program error: Error on arguments");
             self.print_help();
             process::exit(1);
         }
 
-        Ok(self)
+        Ok(())
     }
 }

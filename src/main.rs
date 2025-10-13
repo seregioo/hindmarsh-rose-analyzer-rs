@@ -11,7 +11,7 @@ fn main() {
     let x_tol = -1.2;
 
     let args: Vec<String> = env::args().collect();
-    let analyzer_args = AnalyzerArgs {
+    let mut analyzer_args = AnalyzerArgs {
         filename,
         write_fifo_path,
         read_fifo_path,
@@ -21,12 +21,11 @@ fn main() {
         x_tol,
     };
 
-    let parse_result = analyzer_args.parse_args(args);
-    match parse_result {
+    match analyzer_args.parse_args(&args[1..]) {
         Err(e) => {
             eprintln!("Hindmarsh-Rose Analyzer Program error: {e}");
             process::exit(1);
         }
-        Ok(parsed_args) => run(parsed_args),
+        Ok(()) => run(analyzer_args),
     };
 }
