@@ -6,6 +6,13 @@ use model_data_io::{
     data_writer::{self, DataWriter},
 };
 
+const ROUND_E: u32 = 6;
+
+fn round_to(value: f64, decimals: u32) -> f64 {
+    let factor = 10_f64.powi(decimals as i32);
+    (value * factor).round() / factor
+}
+
 pub fn run(parsed_args: analyzer_args::AnalyzerArgs) {
     let mut writer = data_writer::DataWriterFifo::new(parsed_args.write_fifo_path, false);
     let mut reader = data_reader::DataReaderFifo::new(parsed_args.read_fifo_path);
@@ -135,7 +142,9 @@ pub fn run(parsed_args: analyzer_args::AnalyzerArgs) {
                     let e_arg: Option<&DataArgument> = val_last.iter().find(|x| x.get_key() == "e");
                     if let Some(old_e) = e_arg {
                         new_e = old_e.get_value() - parsed_args.e_reduce;
-                        if (new_e - parsed_args.max_e).abs() < 10e-3 {
+                        if !parsed_args.stop_with_std
+                            && round_to(new_e, ROUND_E) < round_to(parsed_args.max_e, ROUND_E)
+                        {
                             break;
                         }
                         firsts.clear();
