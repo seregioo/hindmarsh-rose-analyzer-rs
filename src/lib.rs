@@ -160,10 +160,12 @@ pub fn run(parsed_args: analyzer_args::AnalyzerArgs) {
                             DataArgument::new("std".to_string(), std_dev),
                         ]);
                     }
+                    firsts.append(&mut lasts);
+                    firsts.sort_by(|a, b| a.partial_cmp(b).unwrap());
                     writer_csv_intrabursts.inter_loop(
-                        &all_intra_bursts
-                            .into_iter()
-                            .map(|x| DataArgument::new("time".to_string(), x))
+                        &firsts
+                            .iter()
+                            .map(|x| DataArgument::new("time".to_string(), *x))
                             .collect::<Vec<DataArgument>>(),
                     );
                     firsts.clear();
