@@ -6,8 +6,10 @@ pub struct AnalyzerArgs {
     pub write_fifo_path: String,
     pub read_fifo_path: String,
     pub e_reduce: f64,
+    pub max_e: f64,
     pub n_bursts: u32,
     pub std_dev_tol: f64,
+    pub stop_with_std: bool,
     pub x_tol: f64,
 }
 
@@ -43,12 +45,20 @@ impl AnalyzerArgs {
             self.e_reduce
         );
         println!(
+            "\t{CYAN}{BOLD}-me, --max-e{RESET}{CYAN}  <MAX_E>{RESET}\n\t\tMaximum value to e to reach. Default `{}`",
+            self.max_e
+        );
+        println!(
             "\t{CYAN}{BOLD}-nob, --number-of-bursts{RESET}{CYAN}  <NUMBER_OF_BURSTS>{RESET}\n\t\tNumber of bursts observed before doing the analysis. Default `{}`",
             self.n_bursts
         );
         println!(
             "\t{CYAN}{BOLD}-sdt, --standard-deviation-tolerance{RESET}{CYAN}  <STANDARD_DEVIATION_TOLERANCE>{RESET}\n\t\tStandard deviation tolerance for the analyisis. Default `{}`",
             self.std_dev_tol
+        );
+        println!(
+            "\t{CYAN}{BOLD}-swsd, --stop-with-standard-deviation{RESET}\n\t\tStops with standar deviation instead of maximum e. Default `{}`",
+            self.stop_with_std
         );
         println!(
             "\t{CYAN}{BOLD}-xt, --x-tolerance{RESET}{CYAN}  <X_TOLERANCE>{RESET}\n\t\tThe tolerance of x parameter on the analysis. Default `{}`",
@@ -154,6 +164,18 @@ impl AnalyzerArgs {
             }
         };
 
+        let possible_max_e = self.parse_float_arg(args, "--max-e", "-me");
+
+        match possible_max_e {
+            Err(e) => return Err(e.to_string()),
+            Ok(parse_max_e) => {
+                if let Some(max_e) = parse_max_e {
+                    possibles.push(2);
+                    self.max_e = max_e;
+                }
+            }
+        };
+
         let possible_std_dev_tol =
             self.parse_float_arg(args, "--standard-deviation-tolerance", "-sdt");
 
@@ -196,6 +218,14 @@ impl AnalyzerArgs {
                 Err(e) => return Err(e.to_string()),
                 Ok(parse_n_bursts_increment) => self.n_bursts = parse_n_bursts_increment,
             };
+        }
+        let possible_stop_with_std = args
+            .iter()
+            .position(|x| x == "--stop-with-standard-deviation" || x == "-swsd");
+
+        if possible_stop_with_std.is_some() {
+            possibles.push(1);
+            self.stop_with_std = true;
         }
 
         if possibles.iter().sum::<u32>() as usize != args.len() {

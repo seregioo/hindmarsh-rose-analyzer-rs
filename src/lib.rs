@@ -10,6 +10,18 @@ pub fn run(parsed_args: analyzer_args::AnalyzerArgs) {
     let mut writer = data_writer::DataWriterFifo::new(parsed_args.write_fifo_path, false);
     let mut reader = data_reader::DataReaderFifo::new(parsed_args.read_fifo_path);
     let mut writer_csv = data_writer::DataWriterCsv::new(parsed_args.filename.to_string());
+    let mut writer_csv_stds = data_writer::DataWriterCsv::new(
+        parsed_args
+            .filename
+            .to_string()
+            .replace(".csv", "-stds.csv"),
+    );
+    let mut writer_csv_intrabursts = data_writer::DataWriterCsv::new(
+        parsed_args
+            .filename
+            .to_string()
+            .replace(".csv", "-intrabursts.csv"),
+    );
 
     let mut firsts: Vec<f64> = Vec::new();
     let mut lasts: Vec<f64> = Vec::new();
@@ -34,8 +46,11 @@ pub fn run(parsed_args: analyzer_args::AnalyzerArgs) {
 
     let mut new_e = 0.0;
 
-    let mut values = reader.inter_loop();
     loop {
+        let values = reader.inter_loop();
+        if data_reader::DataReaderMessages::EndOfFile == values {
+            break;
+        }
         if let data_reader::DataReaderMessages::Values(vec_values) = values {
             for data_line in &vec_values {
                 writer_csv.inter_loop(data_line);
@@ -105,16 +120,24 @@ pub fn run(parsed_args: analyzer_args::AnalyzerArgs) {
                 && firsts.len() >= parsed_args.n_bursts as usize
                 && lasts.len() >= parsed_args.n_bursts as usize
             {
+                while !firsts.is_empty() && !lasts.is_empty() && lasts[0] < firsts[0] {
+                    lasts.remove(0);
+                }
+
                 let all_intra_bursts: Vec<f64> = firsts
                     .iter()
                     .zip(lasts.iter())
                     .map(|(&f, &l)| l - f)
                     .collect();
                 let std_dev = statistics::std_dev(&all_intra_bursts);
-                if std_dev > parsed_args.std_dev_tol {
+
+                if std_dev > parsed_args.std_dev_tol || !parsed_args.stop_with_std {
                     let e_arg: Option<&DataArgument> = val_last.iter().find(|x| x.get_key() == "e");
                     if let Some(old_e) = e_arg {
                         new_e = old_e.get_value() - parsed_args.e_reduce;
+                        if (new_e - parsed_args.max_e).abs() < 10e-3 {
+                            break;
+                        }
                         firsts.clear();
                         lasts.clear();
                         last_point_valley = true;
@@ -123,18 +146,30 @@ pub fn run(parsed_args: analyzer_args::AnalyzerArgs) {
                         first_new_iter = true;
                         second_new_iter = true;
                         writer.inter_loop(&vec![DataArgument::new("e".to_string(), new_e)]);
+                        writer_csv_stds.inter_loop(&vec![
+                            DataArgument::new("e".to_string(), new_e),
+                            DataArgument::new("std".to_string(), std_dev),
+                        ]);
                     }
+                    writer_csv_intrabursts.inter_loop(
+                        &all_intra_bursts
+                            .into_iter()
+                            .map(|x| DataArgument::new("time".to_string(), x))
+                            .collect::<Vec<DataArgument>>(),
+                    );
+                    firsts.clear();
+                    lasts.clear();
+                } else if parsed_args.stop_with_std {
+                    break;
                 }
             }
-        }
-        values = reader.inter_loop();
-        if let data_reader::DataReaderMessages::EndOfFile = values {
-            break;
         }
     }
     println!("e converged to: {:.5}", new_e);
 
     writer.after_loop();
     writer_csv.after_loop();
+    writer_csv_stds.after_loop();
+    writer_csv_intrabursts.after_loop();
     reader.after_loop();
 }
