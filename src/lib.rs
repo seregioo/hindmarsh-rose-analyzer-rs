@@ -147,8 +147,6 @@ pub fn run(parsed_args: analyzer_args::AnalyzerArgs) {
                         {
                             break;
                         }
-                        firsts.clear();
-                        lasts.clear();
                         last_point_valley = true;
                         spike_marked = true;
                         spike = -1.0;
@@ -159,17 +157,20 @@ pub fn run(parsed_args: analyzer_args::AnalyzerArgs) {
                             DataArgument::new("e".to_string(), new_e),
                             DataArgument::new("std".to_string(), std_dev),
                         ]);
+
+                        let mut lasts_m = lasts.clone();
+                        let mut firsts_m = firsts.clone();
+                        firsts_m.append(&mut lasts_m);
+                        firsts_m.sort_by(|a, b| a.partial_cmp(b).unwrap());
+                        writer_csv_intrabursts.inter_loop(
+                            &firsts_m
+                                .iter()
+                                .map(|x| DataArgument::new("time".to_string(), *x))
+                                .collect::<Vec<DataArgument>>(),
+                        );
+                        firsts.clear();
+                        lasts.clear();
                     }
-                    firsts.append(&mut lasts);
-                    firsts.sort_by(|a, b| a.partial_cmp(b).unwrap());
-                    writer_csv_intrabursts.inter_loop(
-                        &firsts
-                            .iter()
-                            .map(|x| DataArgument::new("time".to_string(), *x))
-                            .collect::<Vec<DataArgument>>(),
-                    );
-                    firsts.clear();
-                    lasts.clear();
                 } else if parsed_args.stop_with_std {
                     break;
                 }
